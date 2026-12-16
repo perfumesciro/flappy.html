@@ -4,560 +4,847 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-  <meta name="theme-color" content="#f6f7f9">
-  <meta name="description" content="AURA - Tu espacio personal inteligente para organizar tareas, notas y objetivos.">
-
-  <title>AURA — Personal Workspace</title>
-
-  <!-- ESTILOS -->
+  <title>Chess Scout | Chess.com Analyzer</title>
   <link rel="stylesheet" href="style.css">
-
 </head>
 <body>
 
-<div class="app">
-
-  <!-- SIDEBAR -->
-  <aside class="sidebar" id="sidebar">
-
-    <div class="logo">
-      <div class="logo-icon">✦</div>
-      AURA
-    </div>
-
-    <div class="nav-label">WORKSPACE</div>
-
-    <button class="nav-item active" data-view="dashboard">
-      <span class="nav-icon">▦</span>
-      Inicio
-    </button>
-
-    <button class="nav-item" data-view="tasks">
-      <span class="nav-icon">✓</span>
-      Mis tareas
-    </button>
-
-    <button class="nav-item" data-view="calendar">
-      <span class="nav-icon">▣</span>
-      Calendario
-    </button>
-
-    <button class="nav-item" data-view="notes">
-      <span class="nav-icon">▤</span>
-      Notas
-    </button>
-
-    <div class="nav-label">INTELIGENCIA</div>
-
-    <button class="nav-item" data-view="assistant">
-      <span class="nav-icon">✧</span>
-      Asistente AURA
-    </button>
-
-    <div class="sidebar-bottom">
-
-      <div class="nav-label">CUENTA</div>
-
-      <button class="nav-item" id="themeBtn">
-        <span class="nav-icon">◐</span>
-        Apariencia
-      </button>
-
-      <div class="profile">
-        <div class="avatar">M</div>
-
-        <div>
-          <div class="profile-name">Mi espacio</div>
-          <div class="profile-sub">Personal workspace</div>
-        </div>
-      </div>
-
-    </div>
-
-  </aside>
-
-  <!-- CONTENIDO PRINCIPAL -->
-  <main class="main">
-
-    <!-- TOPBAR -->
-    <div class="topbar">
-
-      <div style="display:flex;align-items:center;gap:13px">
-
-        <button class="icon-btn mobile-menu" id="menuBtn">
-          ☰
-        </button>
-
-        <div class="breadcrumb">
-          Workspace / <span id="crumb">Inicio</span>
-        </div>
-
-      </div>
-
-      <div class="top-right">
-
-        <span class="date" id="todayDate"></span>
-
-        <button
-          class="icon-btn"
-          onclick="showView('assistant')"
-          title="Asistente">
-          ✧
-        </button>
-
-      </div>
-
-    </div>
-
-    <!-- ======================
-         DASHBOARD
-    ======================= -->
-
-    <section class="view active" id="dashboard">
-
-      <div class="header-row">
-
-        <div>
-          <h1 class="page-title">Buen día. ✦</h1>
-
-          <p class="subtitle">
-            Tu espacio personal, organizado en un solo lugar.
-          </p>
-        </div>
-
-        <button class="primary-btn" onclick="openTaskModal()">
-          ＋ Nueva tarea
-        </button>
-
-      </div>
-
-      <!-- ESTADÍSTICAS -->
-
-      <div class="grid">
-
-        <div class="card">
-
-          <span class="stat-icon">✓</span>
-
-          <div class="card-label">
-            Tareas completadas
-          </div>
-
-          <div class="stat-value" id="completedStat">
-            0
-          </div>
-
-          <div class="stat-foot">
-            En tu espacio personal
-          </div>
-
-        </div>
-
-        <div class="card">
-
-          <span class="stat-icon">◷</span>
-
-          <div class="card-label">
-            Tareas pendientes
-          </div>
-
-          <div class="stat-value" id="pendingStat">
-            0
-          </div>
-
-          <div class="stat-foot">
-            Por completar
-          </div>
-
-        </div>
-
-        <div class="card">
-
-          <span class="stat-icon">▤</span>
-
-          <div class="card-label">
-            Notas guardadas
-          </div>
-
-          <div class="stat-value" id="notesStat">
-            0
-          </div>
-
-          <div class="stat-foot">
-            Tus ideas y apuntes
-          </div>
-
-        </div>
-
-      </div>
-
-      <!-- CONTENIDO -->
-
-      <div class="content-grid">
-
-        <!-- TAREAS -->
-
-        <div class="card">
-
-          <div class="section-head">
-
-            <div>
-              <div class="section-title">
-                Tus tareas
-              </div>
-
-              <div class="section-sub">
-                Lo que tenés por hacer
-              </div>
-            </div>
-
-            <button
-              class="small-btn"
-              onclick="showView('tasks')">
-              Ver todas →
-            </button>
-
-          </div>
-
-          <div id="dashboardTasks"></div>
-
-          <div class="progress-area">
-
-            <div class="progress-info">
-              <span>Progreso general</span>
-              <span id="progressText">0%</span>
-            </div>
-
-            <div class="progress-line">
-              <div
-                class="progress-fill"
-                id="progressFill">
-              </div>
-            </div>
-
-          </div>
-
-        </div>
-
-        <!-- CALENDARIO -->
-
-        <div class="card">
-
-          <div class="section-head">
-
-            <div>
-              <div class="section-title">
-                Calendario
-              </div>
-
-              <div class="section-sub" id="monthName"></div>
-            </div>
-
-            <button
-              class="small-btn"
-              onclick="showView('calendar')">
-              Abrir →
-            </button>
-
-          </div>
-
-          <div
-            id="miniCalendar"
-            class="calendar-grid">
-          </div>
-
-        </div>
-
-      </div>
-
-      <!-- ASISTENTE DESTACADO -->
-
-      <div class="assistant">
-
-        <h3>Tu asistente personal.</h3>
-
-        <p>
-          Organizá tus ideas, planificá tus objetivos y mantené
-          todo bajo control desde un solo espacio.
-        </p>
-
-        <button
-          class="small-btn"
-          onclick="showView('assistant')">
-          Abrir asistente ↗
-        </button>
-
-      </div>
-
-    </section>
-
-    <!-- ======================
-         TAREAS
-    ======================= -->
-
-    <section class="view" id="tasks">
-
-      <div class="header-row">
-
-        <div>
-          <h1 class="page-title">Mis tareas</h1>
-
-          <p class="subtitle">
-            Organizá tus pendientes.
-          </p>
-        </div>
-
-        <button class="primary-btn" onclick="openTaskModal()">
-          ＋ Crear tarea
-        </button>
-
-      </div>
-
-      <input
-        class="search"
-        id="taskSearch"
-        placeholder="⌕ Buscar tareas..."
-        oninput="renderTasks()">
-
-      <div class="card">
-        <div id="allTasks"></div>
-      </div>
-
-    </section>
-
-    <!-- ======================
-         CALENDARIO
-    ======================= -->
-
-    <section class="view" id="calendar">
-
-      <div class="header-row">
-
-        <div>
-          <h1 class="page-title">Calendario</h1>
-
-          <p class="subtitle">
-            Consultá las fechas y organizá tus días.
-          </p>
-        </div>
-
-        <button class="primary-btn" onclick="openTaskModal()">
-          ＋ Nueva tarea
-        </button>
-
-      </div>
-
-      <div class="card">
-
-        <div class="section-head">
-
-          <button
-            class="icon-btn"
-            onclick="changeMonth(-1)">
-            ‹
-          </button>
-
-          <div class="section-title" id="fullMonth"></div>
-
-          <button
-            class="icon-btn"
-            onclick="changeMonth(1)">
-            ›
-          </button>
-
-        </div>
-
-        <div
-          id="fullCalendar"
-          class="calendar-grid">
-        </div>
-
-      </div>
-
-    </section>
-
-    <!-- ======================
-         NOTAS
-    ======================= -->
-
-    <section class="view" id="notes">
-
-      <div class="header-row">
-
-        <div>
-          <h1 class="page-title">Mis notas</h1>
-
-          <p class="subtitle">
-            Un lugar para guardar tus ideas.
-          </p>
-        </div>
-
-        <button class="primary-btn" onclick="openNoteModal()">
-          ＋ Nueva nota
-        </button>
-
-      </div>
-
-      <div class="card">
-
-        <div class="section-head">
-
-          <div class="section-title">
-            Tus apuntes
-          </div>
-
-        </div>
-
-        <div id="notesList"></div>
-
-      </div>
-
-    </section>
-
-    <!-- ======================
-         ASISTENTE
-    ======================= -->
-
-    <section class="view" id="assistant">
-
-      <div class="header-row">
-
-        <div>
-          <h1 class="page-title">Asistente AURA</h1>
-
-          <p class="subtitle">
-            Tu espacio de conversación y organización.
-          </p>
-        </div>
-
-      </div>
-
-      <div class="card">
-
-        <div class="section-title">
-          ✦ Hola, ¿en qué puedo ayudarte?
-        </div>
-
-        <div class="section-sub">
-          Modo demostración · Sin conexión a un modelo de IA
-        </div>
-
-        <div class="chat-box" id="chatBox">
-
-          <div class="message bot">
-            ¡Hola! Soy AURA. Puedo ayudarte con algunas ideas
-            y organizar tus tareas en esta versión de demostración.
-          </div>
-
-        </div>
-
-        <div class="chat-input">
-
-          <input
-            class="field"
-            id="chatInput"
-            placeholder="Escribí tu mensaje..."
-            onkeydown="if(event.key==='Enter')sendMessage()">
-
-          <button
-            class="primary-btn"
-            onclick="sendMessage()">
-            Enviar ↗
-          </button>
-
-        </div>
-
-      </div>
-
-    </section>
-
-  </main>
-
-</div>
-
-<!-- ======================
-     MODAL NUEVA TAREA
-======================= -->
-
-<div class="modal-bg" id="taskModal">
-
-  <div class="modal">
-
-    <h3>Nueva tarea</h3>
-
-    <input
-      class="field"
-      id="taskInput"
-      placeholder="¿Qué tenés que hacer?">
-
-    <input
-      class="field"
-      id="taskTime"
-      type="date">
-
-    <div class="modal-actions">
-
-      <button
-        class="secondary-btn"
-        onclick="closeModal('taskModal')">
-        Cancelar
-      </button>
-
-      <button
-        class="primary-btn"
-        onclick="addTask()">
-        Guardar tarea
-      </button>
-
-    </div>
-
+<header>
+  <div class="header-content">
+    <h1>Chess<span>Scout</span></h1>
+    <p class="subtitle">Analizador de perfiles y partidas de ajedrez</p>
   </div>
+</header>
 
-</div>
+<main>
+  <section class="hero">
+    <h2>Analizar jugador</h2>
+    <p>Consultá estadísticas y partidas públicas de Chess.com.</p>
 
-<!-- ======================
-     MODAL NUEVA NOTA
-======================= -->
-
-<div class="modal-bg" id="noteModal">
-
-  <div class="modal">
-
-    <h3>Nueva nota</h3>
-
-    <input
-      class="field"
-      id="noteTitle"
-      placeholder="Título de la nota">
-
-    <textarea
-      id="noteContent"
-      placeholder="Escribí tu idea...">
-    </textarea>
-
-    <div class="modal-actions">
-
-      <button
-        class="secondary-btn"
-        onclick="closeModal('noteModal')">
-        Cancelar
-      </button>
-
-      <button
-        class="primary-btn"
-        onclick="addNote()">
-        Guardar nota
-      </button>
-
+    <div class="search">
+      <input id="username" type="text" placeholder="Nombre de usuario de Chess.com">
+      <button id="analyzeBtn" onclick="analyzePlayer()">ANALIZAR</button>
     </div>
 
-  </div>
+    <div class="search-options">
+      <label for="timeFilter">Tipo de partidas:</label>
+      <select id="timeFilter">
+        <option value="all">Todas</option>
+        <option value="blitz">Blitz</option>
+        <option value="rapid">Rapid</option>
+        <option value="bullet">Bullet</option>
+        <option value="daily">Daily</option>
+      </select>
+    </div>
 
-</div>
+    <p class="info">
+      Se consultan datos públicos de Chess.com. Los resultados dependen de la disponibilidad de su API.
+    </p>
+  </section>
 
-<!-- JAVASCRIPT -->
-<script src="script.js"></script>
+  <section id="loading" class="panel" hidden>
+    <h3 id="loadingText">Consultando Chess.com...</h3>
+    <div class="progress">
+      <div id="progressBar" class="progress-bar"></div>
+    </div>
+    <p id="progressText">Conectando...</p>
+  </section>
+
+  <section id="error" class="panel" hidden>
+    <h3>No se pudo completar el análisis</h3>
+    <p id="errorText"></p>
+  </section>
+
+  <section id="resultado" class="resultado" hidden>
+    <div class="player-card">
+      <div class="player-header">
+        <img id="avatar" src="" alt="Avatar del jugador">
+        <div>
+          <h2 id="playerName"></h2>
+          <p id="playerDetails"></p>
+          <a id="profileLink" target="_blank" rel="noopener">Ver perfil en Chess.com ↗</a>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat">
+          <span>Rating Blitz</span>
+          <strong id="blitzRating">—</strong>
+        </div>
+        <div class="stat">
+          <span>Rating Rapid</span>
+          <strong id="rapidRating">—</strong>
+        </div>
+        <div class="stat">
+          <span>Rating Bullet</span>
+          <strong id="bulletRating">—</strong>
+        </div>
+        <div class="stat">
+          <span>Rating Daily</span>
+          <strong id="dailyRating">—</strong>
+        </div>
+      </div>
+
+      <p class="info" id="profileInfo"></p>
+    </div>
+
+    <div class="panel">
+      <h2>Estadísticas de partidas analizadas</h2>
+      <p class="info" id="sampleInfo"></p>
+
+      <div class="stats">
+        <div class="stat win">
+          <span>Victorias</span>
+          <strong id="wins">0</strong>
+        </div>
+        <div class="stat draw">
+          <span>Tablas</span>
+          <strong id="draws">0</strong>
+        </div>
+        <div class="stat loss">
+          <span>Derrotas</span>
+          <strong id="losses">0</strong>
+        </div>
+        <div class="stat">
+          <span>Puntuación</span>
+          <strong id="score">0%</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Récord oficial publicado por Chess.com</h2>
+      <p class="info">Estos números proceden de las estadísticas oficiales del perfil, no del grupo limitado de partidas descargadas.</p>
+
+      <div class="stats">
+        <div class="stat win">
+          <span>Victorias</span>
+          <strong id="officialWins">—</strong>
+        </div>
+        <div class="stat draw">
+          <span>Tablas</span>
+          <strong id="officialDraws">—</strong>
+        </div>
+        <div class="stat loss">
+          <span>Derrotas</span>
+          <strong id="officialLosses">—</strong>
+        </div>
+        <div class="stat">
+          <span>Partidas</span>
+          <strong id="officialTotal">—</strong>
+        </div>
+      </div>
+      <p class="info" id="officialType"></p>
+    </div>
+
+    <div class="panel">
+      <h2>Aperturas utilizadas</h2>
+      <p class="info">Clasificación calculada a partir de las partidas descargadas.</p>
+      <div id="openings">
+        <p>No hay aperturas para mostrar.</p>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Historial de partidas</h2>
+      <div id="gamesList"></div>
+    </div>
+
+    <div class="panel">
+      <h3>Información sobre los datos</h3>
+      <p class="info">
+        Chess Scout es una herramienta independiente y no está afiliada ni respaldada por Chess.com.
+        Los datos se obtienen de su API pública. Chess.com puede almacenar respuestas en caché y
+        actualizarlas con una demora de hasta 12 horas.
+      </p>
+      <p class="info" id="dataTimestamp"></p>
+    </div>
+  </section>
+</main>
+
+<script>
+"use strict";
+
+/* =========================================
+   CONFIGURACIÓN
+========================================= */
+
+const API = "https://api.chess.com/pub";
+const MAX_PARTIDAS = 500;
+
+let partidasActuales = [];
+let perfilActual = null;
+let estadisticasActuales = null;
+
+const $ = id => document.getElementById(id);
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[char]);
+}
+
+function mostrarError(message) {
+  $("error").hidden = false;
+  $("errorText").textContent = message;
+}
+
+function ocultarError() {
+  $("error").hidden = true;
+}
+
+function actualizarProgreso(percent, message) {
+  $("progressBar").style.width = percent + "%";
+  $("progressText").textContent = message;
+}
+
+function mostrarCarga(show) {
+  $("loading").hidden = !show;
+  $("analyzeBtn").disabled = show;
+}
+
+/* =========================================
+   CONEXIÓN JSONP CON CHESS.COM
+
+   Chess.com documenta soporte JSONP.
+   Esto permite consultar su API desde
+   una página estática sin backend propio.
+========================================= */
+
+let jsonpCounter = 0;
+
+function consultarAPI(endpoint) {
+  return new Promise((resolve, reject) => {
+    const callbackName = "__chessScoutCallback" + (++jsonpCounter);
+    const script = document.createElement("script");
+
+    let terminado = false;
+
+    const timeout = setTimeout(() => {
+      finalizar();
+      reject(new Error("La consulta tardó demasiado. Intentá nuevamente."));
+    }, 25000);
+
+    function finalizar() {
+      if (terminado) return;
+      terminado = true;
+
+      clearTimeout(timeout);
+      delete window[callbackName];
+
+      if (script.parentNode) {
+        script.parentNode.removeChild(script);
+      }
+    }
+
+    window[callbackName] = data => {
+      finalizar();
+      resolve(data);
+    };
+
+    script.onerror = () => {
+      finalizar();
+      reject(new Error(
+        "No se pudo conectar con Chess.com. Comprobá tu conexión o intentá más tarde."
+      ));
+    };
+
+    const separator = endpoint.includes("?") ? "&" : "?";
+    script.src = API + endpoint + separator + "callback=" + callbackName;
+
+    document.head.appendChild(script);
+  });
+}
+
+/* =========================================
+   VALIDACIÓN DE USUARIO
+========================================= */
+
+function validarUsername(username) {
+  return /^[a-zA-Z0-9_-]{3,25}$/.test(username);
+}
+
+/* =========================================
+   FECHAS
+========================================= */
+
+function fechaBonita(timestamp) {
+  if (!timestamp) return "Fecha desconocida";
+
+  return new Date(timestamp * 1000).toLocaleDateString("es-AR", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric"
+  });
+}
+
+/* =========================================
+   PERFIL Y ESTADÍSTICAS OFICIALES
+========================================= */
+
+function obtenerRating(stats, tipo) {
+  const section = stats?.["chess_" + tipo];
+  return section?.last?.rating ?? null;
+}
+
+function mostrarRating(id, value) {
+  $(id).textContent = value == null ? "No disponible" : value;
+}
+
+function mostrarEstadisticasOficiales(stats, tipo) {
+  const section = stats?.["chess_" + tipo];
+  const record = section?.record;
+
+  if (!record) {
+    $("officialWins").textContent = "—";
+    $("officialDraws").textContent = "—";
+    $("officialLosses").textContent = "—";
+    $("officialTotal").textContent = "—";
+    $("officialType").textContent =
+      "Chess.com no publicó un récord para esta modalidad.";
+    return;
+  }
+
+  const wins = Number(record.win) || 0;
+  const draws = Number(record.draw) || 0;
+  const losses = Number(record.loss) || 0;
+
+  $("officialWins").textContent = wins;
+  $("officialDraws").textContent = draws;
+  $("officialLosses").textContent = losses;
+  $("officialTotal").textContent = wins + draws + losses;
+
+  $("officialType").textContent =
+    "Modalidad: " + tipo.toUpperCase() +
+    ". Datos publicados por Chess.com.";
+}
+
+function mostrarPerfil(profile, stats) {
+  $("playerName").textContent =
+    profile.title
+      ? profile.title + " " + profile.username
+      : profile.username;
+
+  $("playerDetails").textContent = [
+    profile.name,
+    profile.location,
+    profile.country ? "País disponible en el perfil" : null
+  ].filter(Boolean).join(" · ") || "Perfil público de Chess.com";
+
+  $("avatar").src = profile.avatar || "";
+  $("avatar").hidden = !profile.avatar;
+
+  $("profileLink").href =
+    profile.url || "https://www.chess.com/member/" +
+    encodeURIComponent(profile.username);
+
+  mostrarRating("blitzRating", obtenerRating(stats, "blitz"));
+  mostrarRating("rapidRating", obtenerRating(stats, "rapid"));
+  mostrarRating("bulletRating", obtenerRating(stats, "bullet"));
+  mostrarRating("dailyRating", obtenerRating(stats, "daily"));
+
+  $("profileInfo").textContent =
+    "Última actividad publicada: " +
+    (profile.last_online
+      ? fechaBonita(profile.last_online)
+      : "No disponible");
+}
+
+/* =========================================
+   PARSEO PGN
+========================================= */
+
+function leerHeaders(pgn) {
+  const headers = {};
+  const regex = /^\[([A-Za-z0-9_]+)\s+"(.*)"\]\s*$/gm;
+
+  let match;
+
+  while ((match = regex.exec(pgn)) !== null) {
+    headers[match[1]] = match[2];
+  }
+
+  return headers;
+}
+
+function extraerMovimientos(pgn) {
+  let texto = pgn.replace(/^\[[^\n]*\]\s*$/gm, " ");
+
+  texto = texto.replace(/\{[^}]*\}/g, " ");
+  texto = texto.replace(/;[^\n]*/g, " ");
+  texto = texto.replace(/\([^()]*\)/g, " ");
+
+  texto = texto.replace(/\$\d+/g, " ");
+
+  texto = texto.replace(/\d+\.(\.\.)?/g, " ");
+
+  texto = texto.replace(
+    /\b(1-0|0-1|1\/2-1\/2|\*)\b/g,
+    " "
+  );
+
+  texto = texto.replace(/\s+/g, " ").trim();
+
+  return texto
+    .split(" ")
+    .filter(move =>
+      move &&
+      !/^\d+\.+$/.test(move) &&
+      !/^\{/.test(move)
+    );
+}
+
+function obtenerResultado(headers, game, username) {
+  const result = headers.Result || game.pgn?.match(
+    /\[Result\s+"(1-0|0-1|1\/2-1\/2|\*)"\]/
+  )?.[1];
+
+  if (result === "1/2-1/2") return "draw";
+  if (result === "*") return "unknown";
+
+  const player = username.toLowerCase();
+  const white = (game.white?.username || headers.White || "").toLowerCase();
+  const black = (game.black?.username || headers.Black || "").toLowerCase();
+
+  if (white === player) {
+    if (result === "1-0") return "win";
+    if (result === "0-1") return "loss";
+  }
+
+  if (black === player) {
+    if (result === "0-1") return "win";
+    if (result === "1-0") return "loss";
+  }
+
+  return "unknown";
+}
+
+function analizarPartida(game, username) {
+  const pgn = game.pgn || "";
+  const headers = leerHeaders(pgn);
+
+  const moves = extraerMovimientos(pgn);
+  const result = obtenerResultado(headers, game, username);
+
+  const white = game.white?.username || headers.White || "Desconocido";
+  const black = game.black?.username || headers.Black || "Desconocido";
+
+  const opening =
+    headers.Opening ||
+    (game.eco ? "Apertura ECO " + game.eco.split("/").pop() : "Apertura no identificada");
+
+  const eco = headers.ECO || "";
+
+  return {
+    url: game.url || "",
+    date: headers.Date || fechaBonita(game.end_time),
+    timestamp: game.end_time || 0,
+    white,
+    black,
+    whiteRating: game.white?.rating ?? null,
+    blackRating: game.black?.rating ?? null,
+    result,
+    opening,
+    eco,
+    moves,
+    timeClass: game.time_class || "unknown",
+    rated: game.rated,
+    pgn
+  };
+}
+
+/* =========================================
+   FILTRO DE PARTIDAS
+========================================= */
+
+function filtrarPartidas(games, tipo) {
+  if (tipo === "all") return games;
+
+  return games.filter(game => game.timeClass === tipo);
+}
+
+/* =========================================
+   ANÁLISIS ESTADÍSTICO
+========================================= */
+
+function calcularEstadisticas(games) {
+  const wins = games.filter(g => g.result === "win").length;
+  const draws = games.filter(g => g.result === "draw").length;
+  const losses = games.filter(g => g.result === "loss").length;
+
+  const total = wins + draws + losses;
+  const score = total
+    ? ((wins + draws * 0.5) / total) * 100
+    : 0;
+
+  return {
+    wins,
+    draws,
+    losses,
+    total,
+    score
+  };
+}
+
+function mostrarEstadisticas(games) {
+  const stats = calcularEstadisticas(games);
+
+  $("wins").textContent = stats.wins;
+  $("draws").textContent = stats.draws;
+  $("losses").textContent = stats.losses;
+  $("score").textContent = stats.score.toFixed(1) + "%";
+
+  $("sampleInfo").textContent =
+    "Resultados calculados sobre " + stats.total +
+    " partidas terminadas con resultado conocido, de " +
+    games.length + " partidas descargadas.";
+}
+
+/* =========================================
+   ANÁLISIS DE APERTURAS Y VARIANTES
+========================================= */
+
+function agruparAperturas(games) {
+  const openings = new Map();
+
+  for (const game of games) {
+    const name = game.opening || "Apertura no identificada";
+    const key = (game.eco || "") + "|" + name;
+
+    if (!openings.has(key)) {
+      openings.set(key, {
+        name,
+        eco: game.eco,
+        games: [],
+        variants: new Map()
+      });
+    }
+
+    const opening = openings.get(key);
+    opening.games.push(game);
+
+    const variantMoves = game.moves.slice(0, 12);
+    const variantKey = variantMoves.join(" ");
+
+    if (!opening.variants.has(variantKey)) {
+      opening.variants.set(variantKey, {
+        moves: variantMoves,
+        games: []
+      });
+    }
+
+    opening.variants.get(variantKey).games.push(game);
+  }
+
+  return [...openings.values()].sort(
+    (a, b) => b.games.length - a.games.length
+  );
+}
+
+function resultadoTexto(result) {
+  if (result === "win") return "Victoria";
+  if (result === "loss") return "Derrota";
+  if (result === "draw") return "Tablas";
+  return "Sin resultado";
+}
+
+function renderizarPartida(game) {
+  const resultClass =
+    game.result === "win" ? "win" :
+    game.result === "loss" ? "loss" :
+    game.result === "draw" ? "draw" : "";
+
+  return `
+    <div class="game">
+      <div class="game-data">
+        <strong>${escapeHTML(game.white)}</strong>
+        <span>vs</span>
+        <strong>${escapeHTML(game.black)}</strong>
+      </div>
+
+      <div class="game-data">
+        <span>${escapeHTML(game.date)}</span>
+        <span>${escapeHTML(game.timeClass.toUpperCase())}</span>
+        <span class="${resultClass}">
+          ${escapeHTML(resultadoTexto(game.result))}
+        </span>
+      </div>
+
+      <div class="game-data">
+        <span>Blancas: ${escapeHTML(game.whiteRating ?? "—")}</span>
+        <span>Negras: ${escapeHTML(game.blackRating ?? "—")}</span>
+        <span>${game.rated ? "Clasificatoria" : game.rated === false ? "No clasificatoria" : "Tipo desconocido"}</span>
+      </div>
+
+      ${
+        game.url
+          ? `<a href="${escapeHTML(game.url)}" target="_blank" rel="noopener">Ver partida original ↗</a>`
+          : `<span>Enlace no disponible</span>`
+      }
+    </div>
+  `;
+}
+
+function renderizarAperturas(games) {
+  const container = $("openings");
+  const openings = agruparAperturas(games);
+
+  if (!openings.length) {
+    container.innerHTML = "<p>No se encontraron aperturas en las partidas disponibles.</p>";
+    return;
+  }
+
+  container.innerHTML = openings.map((opening, index) => {
+    const variants = [...opening.variants.values()]
+      .sort((a, b) => b.games.length - a.games.length);
+
+    const openingWins = opening.games.filter(g => g.result === "win").length;
+    const openingDraws = opening.games.filter(g => g.result === "draw").length;
+    const openingLosses = opening.games.filter(g => g.result === "loss").length;
+
+    const variantHTML = variants.map((variant, vIndex) => `
+      <div class="variant">
+        <div class="variant-top">
+          <strong>Variante ${vIndex + 1}</strong>
+          <span>${variant.games.length} partidas</span>
+        </div>
+
+        <div class="moves">
+          ${escapeHTML(variant.moves.join(" ") || "Movimientos no disponibles")}
+        </div>
+
+        <div class="variant-data">
+          Victorias: ${variant.games.filter(g => g.result === "win").length}
+          · Tablas: ${variant.games.filter(g => g.result === "draw").length}
+          · Derrotas: ${variant.games.filter(g => g.result === "loss").length}
+        </div>
+
+        <div class="opening-games">
+          ${variant.games.map(renderizarPartida).join("")}
+        </div>
+      </div>
+    `).join("");
+
+    return `
+      <div class="opening">
+        <div class="opening-title" onclick="toggleOpening(${index})">
+          <strong>${escapeHTML(opening.name)}</strong>
+          <span>${opening.games.length} partidas</span>
+        </div>
+
+        <div class="opening-data">
+          ${opening.eco ? "ECO: " + escapeHTML(opening.eco) + " · " : ""}
+          Victorias: ${openingWins}
+          · Tablas: ${openingDraws}
+          · Derrotas: ${openingLosses}
+        </div>
+
+        <div class="opening-content" id="opening-${index}" hidden>
+          ${variantHTML}
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function toggleOpening(index) {
+  const element = $("opening-" + index);
+  if (element) element.hidden = !element.hidden;
+}
+
+/* =========================================
+   HISTORIAL
+========================================= */
+
+function renderizarHistorial(games) {
+  const container = $("gamesList");
+
+  if (!games.length) {
+    container.innerHTML = "<p>No se encontraron partidas para esta modalidad.</p>";
+    return;
+  }
+
+  container.innerHTML = games.map(renderizarPartida).join("");
+}
+
+/* =========================================
+   DESCARGA DE ARCHIVOS MENSUALES
+========================================= */
+
+async function descargarPartidas(username) {
+  actualizarProgreso(8, "Buscando archivos históricos...");
+
+  const archiveData = await consultarAPI(
+    "/player/" + encodeURIComponent(username) + "/games/archives"
+  );
+
+  const archives = archiveData.archives || [];
+
+  if (!archives.length) {
+    return [];
+  }
+
+  // Los archivos se consultan del más reciente al más antiguo.
+  const newestFirst = [...archives].reverse();
+
+  const collected = [];
+
+  for (let i = 0; i < newestFirst.length; i++) {
+    if (collected.length >= MAX_PARTIDAS) break;
+
+    const archiveURL = newestFirst[i];
+
+    const match = archiveURL.match(/games\/(\d{4})\/(\d{2})$/);
+
+    if (!match) continue;
+
+    const year = match[1];
+    const month = match[2];
+
+    actualizarProgreso(
+      Math.min(90, 10 + (i / newestFirst.length) * 80),
+      "Descargando partidas: " + year + "/" + month +
+      " · " + collected.length + " partidas"
+    );
+
+    // Consultas seriales para evitar demasiadas solicitudes simultáneas.
+    const data = await consultarAPI(
+      "/player/" + encodeURIComponent(username) +
+      "/games/" + year + "/" + month
+    );
+
+    const monthlyGames = data.games || [];
+
+    for (const game of monthlyGames) {
+      if (game.pgn) collected.push(game);
+    }
+
+    // No se hacen solicitudes paralelas.
+    if (collected.length >= MAX_PARTIDAS) break;
+  }
+
+  return collected.slice(0, MAX_PARTIDAS);
+}
+
+/* =========================================
+   ANÁLISIS PRINCIPAL
+========================================= */
+
+async function analyzePlayer() {
+  const username = $("username").value.trim();
+
+  ocultarError();
+
+  if (!username) {
+    mostrarError("Escribí un nombre de usuario de Chess.com.");
+    return;
+  }
+
+  if (!validarUsername(username)) {
+    mostrarError("El nombre de usuario tiene un formato inválido.");
+    return;
+  }
+
+  $("resultado").hidden = true;
+  mostrarCarga(true);
+  actualizarProgreso(3, "Conectando con Chess.com...");
+
+  try {
+    // 1. Perfil
+    actualizarProgreso(10, "Consultando perfil público...");
+
+    const profile = await consultarAPI(
+      "/player/" + encodeURIComponent(username)
+    );
+
+    if (!profile || !profile.username) {
+      throw new Error("No se encontró un perfil público con ese usuario.");
+    }
+
+    // 2. Estadísticas
+    actualizarProgreso(20, "Consultando ratings y estadísticas...");
+
+    const stats = await consultarAPI(
+      "/player/" + encodeURIComponent(username) + "/stats"
+    );
+
+    // 3. Historial
+    const rawGames = await descargarPartidas(profile.username);
+
+    actualizarProgreso(93, "Procesando partidas...");
+
+    const analyzed = rawGames.map(game =>
+      analizarPartida(game, profile.username)
+    );
+
+    perfilActual = profile;
+    estadisticasActuales = stats;
+    partidasActuales = analyzed;
+
+    // 4. Mostrar datos
+    const tipo = $("timeFilter").value;
+
+    mostrarPerfil(profile, stats);
+    mostrarEstadisticasOficiales(stats, tipo);
+
+    const filtered = filtrarPartidas(analyzed, tipo);
+
+    mostrarEstadisticas(filtered);
+    renderizarAperturas(filtered);
+    renderizarHistorial(filtered);
+
+    $("dataTimestamp").textContent =
+      "Consulta realizada: " + new Date().toLocaleString("es-AR") +
+      ". La API de Chess.com puede entregar información almacenada en caché.";
+
+    $("resultado").hidden = false;
+
+    actualizarProgreso(100, "Análisis terminado.");
+
+  } catch (error) {
+    console.error(error);
+
+    mostrarError(
+      error.message ||
+      "Ocurrió un error al consultar Chess.com."
+    );
+
+  } finally {
+    mostrarCarga(false);
+  }
+}
+
+/* =========================================
+   CAMBIAR MODALIDAD SIN VOLVER A DESCARGAR
+========================================= */
+
+$("timeFilter").addEventListener("change", () => {
+  if (!perfilActual || !estadisticasActuales) return;
+
+  const tipo = $("timeFilter").value;
+  const filtered = filtrarPartidas(partidasActuales, tipo);
+
+  mostrarEstadisticasOficiales(estadisticasActuales, tipo);
+  mostrarEstadisticas(filtered);
+  renderizarAperturas(filtered);
+  renderizarHistorial(filtered);
+});
+
+/* =========================================
+   ENTER PARA ANALIZAR
+========================================= */
+
+$("username").addEventListener("keydown", event => {
+  if (event.key === "Enter") {
+    analyzePlayer();
+  }
+});
+
+</script>
 
 </body>
 </html>
