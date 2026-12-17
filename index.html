@@ -1,141 +1,157 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Chess Scout | Chess.com</title>
-  <link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Chess Scout</title>
+
+    <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
 
-  <header class="header">
+<header>
     <div class="logo">
-      <span>♟</span>
-      <h1>CHESS SCOUT</h1>
+        ♞ Chess<span>Scout</span>
     </div>
-    <p>ANÁLISIS DE JUGADORES DE AJEDREZ</p>
-  </header>
 
-  <main class="container">
+    <div class="subtitle">
+        Análisis de jugadores
+    </div>
+</header>
+
+<main>
 
     <section class="hero">
-      <h2>Analizá tu rendimiento</h2>
-      <p>Consultá perfiles y partidas públicas de Chess.com.</p>
-    </section>
 
-    <section class="search-card">
-      <div class="section-title">
-        <h2>BUSCAR JUGADOR</h2>
-        <span class="platform">CHESS.COM</span>
-      </div>
+        <h1>Analizá un jugador</h1>
 
-      <label for="usuario">Nombre de usuario</label>
+        <p>
+            Escribí un usuario de Chess.com y revisá sus partidas,
+            resultados y aperturas.
+        </p>
 
-      <div class="search-box">
-        <input
-          type="text"
-          id="usuario"
-          placeholder="Ingresá tu usuario de Chess.com"
-          autocomplete="off"
-        >
+        <div class="search">
 
-        <button id="botonAnalizar" onclick="analizar()">
-          ANALIZAR
-        </button>
-      </div>
+            <input
+                id="usuario"
+                type="text"
+                placeholder="Usuario de Chess.com..."
+                autocomplete="off"
+            >
 
-      <p class="help-text">
-        Ingresá el nombre exacto de un perfil público de Chess.com.
-      </p>
+            <button
+                id="botonAnalizar"
+                onclick="analizar()"
+            >
+                ANALIZAR
+            </button>
 
-      <div id="estado"></div>
-    </section>
-
-    <section id="resultados" class="results" style="display:none;">
-
-      <div class="player-card">
-        <div>
-          <h2 id="nombreJugador">Jugador</h2>
-          <p id="perfilJugador">Chess.com</p>
-        </div>
-        <div id="avatarJugador"></div>
-      </div>
-
-      <div class="stats-grid">
-
-        <div class="stat-card">
-          <span>RATING RÁPIDO</span>
-          <strong id="ratingRapid">-</strong>
         </div>
 
-        <div class="stat-card">
-          <span>RATING BLITZ</span>
-          <strong id="ratingBlitz">-</strong>
+        <p class="platform-note">
+            Datos públicos de Chess.com. Chess Scout no está afiliado a Chess.com.
+        </p>
+
+        <div id="loading" class="loading">
+
+            <div id="loadingTitulo">
+                ⏳ Cargando partidas...
+            </div>
+
+            <div id="loadingTexto">
+                Esto puede tomar unos segundos.
+            </div>
+
+            <div class="loading-bar">
+                <div id="loadingProgreso"></div>
+            </div>
+
         </div>
 
-        <div class="stat-card">
-          <span>RATING BULLET</span>
-          <strong id="ratingBullet">-</strong>
-        </div>
-
-        <div class="stat-card">
-          <span>PARTIDAS ANALIZADAS</span>
-          <strong id="totalPartidas">-</strong>
-        </div>
-
-      </div>
-
-      <div class="analysis-card">
-        <h2>RENDIMIENTO GENERAL</h2>
-
-        <div class="performance-grid">
-          <div>
-            <span>Victorias</span>
-            <strong id="victorias">-</strong>
-          </div>
-
-          <div>
-            <span>Derrotas</span>
-            <strong id="derrotas">-</strong>
-          </div>
-
-          <div>
-            <span>Empates</span>
-            <strong id="empates">-</strong>
-          </div>
-
-          <div>
-            <span>Porcentaje de victoria</span>
-            <strong id="porcentajeVictorias">-</strong>
-          </div>
-        </div>
-      </div>
-
-      <div class="analysis-card">
-        <h2>APERTURAS MÁS UTILIZADAS</h2>
-        <div id="aperturas"></div>
-      </div>
-
-      <div class="analysis-card">
-        <h2>RESULTADOS POR COLOR</h2>
-        <div id="resultadosColor"></div>
-      </div>
-
-      <div class="analysis-card">
-        <h2>HISTORIAL DE PARTIDAS</h2>
-        <div id="historialPartidas"></div>
-      </div>
+        <div id="error"></div>
 
     </section>
 
-  </main>
+    <section id="resultado" class="resultado">
 
-  <footer>
-    <p>CHESS SCOUT · DATOS PÚBLICOS DE CHESS.COM</p>
-  </footer>
+        <div class="player-card">
 
-  <script src="script.js"></script>
+            <div
+                id="nombreJugador"
+                class="player-name"
+            >
+                Jugador
+            </div>
+
+            <div
+                id="datosJugador"
+                class="player-data"
+            ></div>
+
+            <div
+                id="ratingJugador"
+                class="player-data"
+            ></div>
+
+        </div>
+
+        <div class="stats">
+
+            <div class="stat">
+                <span>Partidas</span>
+                <strong id="total">0</strong>
+            </div>
+
+            <div class="stat win">
+                <span>Victorias</span>
+                <strong id="victorias">0</strong>
+            </div>
+
+            <div class="stat draw">
+                <span>Tablas</span>
+                <strong id="tablas">0</strong>
+            </div>
+
+            <div class="stat loss">
+                <span>Derrotas</span>
+                <strong id="derrotas">0</strong>
+            </div>
+
+            <div class="stat">
+                <span>Score</span>
+                <strong id="porcentaje">0%</strong>
+            </div>
+
+        </div>
+
+        <section class="panel">
+
+            <h2>📌 Sobre los datos</h2>
+
+            <div id="calidadDatos" class="info"></div>
+
+        </section>
+
+        <section class="panel">
+
+            <h2>📊 Aperturas</h2>
+
+            <p class="info">
+                Abrí una apertura para ver sus variantes y partidas.
+            </p>
+
+            <div id="aperturas"></div>
+
+        </section>
+
+    </section>
+
+</main>
+
+<script src="script.js"></script>
 
 </body>
 </html>
