@@ -1,257 +1,121 @@
 
 <!DOCTYPE html>
 <html lang="es">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#fff5ef">
-
-    <title>Chess Scout | Chess.com</title>
-
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f5f1e9">
+  <title>Chess Scout | Chess.com</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
+  <main class="container">
 
-<header>
-    <div class="logo">
-        ♞ Chess<span>Scout</span>
-    </div>
+    <header class="header">
+      <div class="logo">
+        <div class="logo-icon">♞</div>
+        <div>
+          <h1>Chess Scout</h1>
+          <div class="subtitle">Análisis de partidas de Chess.com</div>
+        </div>
+      </div>
+    </header>
 
-    <div class="subtitle">
-        Preparación de rivales · Chess.com
-    </div>
-</header>
+    <section class="search-section">
+      <div class="search-heading">
+        <h2>Analizá tu juego</h2>
+        <p>Ingresá tu usuario de Chess.com para analizar tus partidas y aperturas.</p>
+      </div>
 
-<main>
+      <div class="search-box">
+        <input
+          type="text"
+          id="usuario"
+          placeholder="Usuario de Chess.com..."
+          autocomplete="off"
+          spellcheck="false"
+        >
+        <button id="botonAnalizar" onclick="analizar()">
+          Analizar jugador
+        </button>
+      </div>
 
-    <!-- BUSCADOR -->
+      <div class="error" id="error"></div>
 
-    <section class="hero">
+      <div class="loading" id="loading" style="display:none;">
+        <h3 id="loadingTitulo">Analizando partidas...</h3>
+        <p id="loadingTexto">Conectando con Chess.com</p>
+        <div class="loading-bar">
+          <div class="loading-progreso" id="loadingProgreso"></div>
+        </div>
+      </div>
+    </section>
 
-        <h1>Analizá a tu rival</h1>
+    <section id="resultado" style="display:none;">
 
-        <p>
-            Buscá un jugador de Chess.com y estudiá sus
-            partidas reales, resultados y aperturas.
-        </p>
+      <div class="player-card">
+        <div class="player-info">
+          <h2 id="nombreJugador">Jugador</h2>
+          <p id="datosJugador"></p>
+        </div>
+        <div class="rating-box">
+          <span>Rating</span>
+          <strong id="ratingJugador">—</strong>
+        </div>
+      </div>
 
-        <div class="search">
-
-            <input
-                id="usuario"
-                type="text"
-                placeholder="Usuario de Chess.com..."
-                autocomplete="off"
-            >
-
-            <button
-                id="botonAnalizar"
-                type="button"
-                onclick="analizar()"
-            >
-                ANALIZAR
-            </button>
-
+      <section class="stats-grid">
+        <div class="stat-card">
+          <span>Partidas</span>
+          <strong id="total">0</strong>
         </div>
 
-        <!-- CARGANDO -->
-
-        <div id="loading" class="loading">
-
-            <div id="loadingTitulo">
-                ♟ Analizando partidas reales...
-            </div>
-
-            <div id="loadingTexto">
-                Conectando con Chess.com.
-            </div>
-
-            <div class="loading-bar">
-                <div id="loadingProgreso"></div>
-            </div>
-
+        <div class="stat-card">
+          <span>Victorias</span>
+          <strong id="victorias">0</strong>
         </div>
 
-        <div id="error"></div>
+        <div class="stat-card">
+          <span>Tablas</span>
+          <strong id="tablas">0</strong>
+        </div>
+
+        <div class="stat-card">
+          <span>Derrotas</span>
+          <strong id="derrotas">0</strong>
+        </div>
+
+        <div class="stat-card">
+          <span>Porcentaje</span>
+          <strong id="porcentaje">0%</strong>
+        </div>
+      </section>
+
+      <div class="quality-card">
+        <h3>Calidad de los datos</h3>
+        <p id="calidadDatos"></p>
+      </div>
+
+      <section class="openings-section">
+        <div class="section-heading">
+          <div>
+            <h2>Repertorio de aperturas</h2>
+            <p>Estadísticas y variantes de tus partidas.</p>
+          </div>
+        </div>
+
+        <div id="aperturas"></div>
+      </section>
 
     </section>
 
+    <footer class="footer">
+      <p>Chess Scout · Análisis independiente · No afiliado a Chess.com</p>
+    </footer>
 
-    <!-- RESULTADOS -->
+  </main>
 
-    <section id="resultado" class="resultado">
-
-        <!-- JUGADOR -->
-
-        <div class="player-card">
-
-            <div
-                id="nombreJugador"
-                class="player-name"
-            >
-                Jugador
-            </div>
-
-            <div
-                id="datosJugador"
-                class="player-data"
-            ></div>
-
-            <div
-                id="ratingJugador"
-                class="player-data"
-            ></div>
-
-        </div>
-
-
-        <!-- ESTADÍSTICAS -->
-
-        <div class="stats">
-
-            <div class="stat">
-                <span>Partidas</span>
-                <strong id="total">0</strong>
-            </div>
-
-            <div class="stat win">
-                <span>Victorias</span>
-                <strong id="victorias">0</strong>
-            </div>
-
-            <div class="stat draw">
-                <span>Tablas</span>
-                <strong id="tablas">0</strong>
-            </div>
-
-            <div class="stat loss">
-                <span>Derrotas</span>
-                <strong id="derrotas">0</strong>
-            </div>
-
-            <div class="stat">
-                <span>Score</span>
-                <strong id="porcentaje">0%</strong>
-            </div>
-
-        </div>
-
-
-        <!-- INFORMACIÓN -->
-
-        <section class="panel">
-
-            <h2>📌 Sobre los datos</h2>
-
-            <div id="calidadDatos" class="info">
-                La información aparecerá después del análisis.
-            </div>
-
-        </section>
-
-
-        <!-- APERTURAS -->
-
-        <section class="panel">
-
-            <h2>📊 Aperturas</h2>
-
-            <p class="info">
-                Abrí una apertura para consultar sus variantes
-                y las partidas correspondientes.
-            </p>
-
-            <div id="aperturas">
-
-                <p class="info">
-                    Las aperturas aparecerán después del análisis.
-                </p>
-
-            </div>
-
-        </section>
-
-
-        <!-- VARIANTES -->
-
-        <section class="panel">
-
-            <h2>🎯 Variantes problemáticas</h2>
-
-            <p class="info">
-                Líneas en las que el jugador obtuvo resultados
-                menos favorables según las partidas analizadas.
-            </p>
-
-            <div id="variantes">
-
-                <p class="info">
-                    Las variantes aparecerán después del análisis.
-                </p>
-
-            </div>
-
-        </section>
-
-
-        <!-- PREPARACIÓN -->
-
-        <section class="panel">
-
-            <h2>🧠 Preparación práctica</h2>
-
-            <div id="preparacion">
-
-                <p class="info">
-                    Información basada en las partidas disponibles
-                    del jugador.
-                </p>
-
-            </div>
-
-        </section>
-
-
-        <!-- PARTIDAS -->
-
-        <section class="panel">
-
-            <h2>♟ Partidas encontradas</h2>
-
-            <div id="partidas">
-
-                <p class="info">
-                    Las partidas aparecerán después de la búsqueda.
-                </p>
-
-            </div>
-
-        </section>
-
-
-        <!-- INFORMACIÓN DEL PERFIL -->
-
-        <section class="panel">
-
-            <h2>ℹ️ Información del perfil</h2>
-
-            <div id="informacionPerfil" class="info"></div>
-
-            <p class="data-note">
-                Fuente: API pública de Chess.com.
-                Los resultados dependen de las partidas públicas
-                disponibles. El rating online no equivale al rating FIDE.
-            </p>
-
-        </section>
-
-    </section>
-
-</main>
-
-<script src="script.js"></script>
-
+  <script src="script.js"></script>
 </body>
 </html>
