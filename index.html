@@ -1,398 +1,105 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Chess Scout | Chess.com</title>
-  <link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chess Scout</title>
+    <link rel="stylesheet" href="style.css">
 </head>
-
 <body>
 
 <header>
-  <div class="logo">♞ Chess<span>Scout</span></div>
-  <div class="subtitle">Chess.com Player Analyzer</div>
+    <div class="logo">♞ Chess<span>Scout</span></div>
+    <div class="subtitle">Análisis de jugadores</div>
 </header>
 
 <main>
-  <section class="hero">
-    <h1>Analizá un jugador</h1>
-    <p>Consultá partidas, resultados, aperturas y estadísticas reales de Chess.com.</p>
+    <section class="hero">
+        <h1>Analizá un jugador</h1>
 
-    <div class="search">
-      <input
-        id="usuario"
-        type="text"
-        placeholder="Ingresá un usuario de Chess.com..."
-        autocomplete="off"
-      >
-      <button id="botonAnalizar" type="button">ANALIZAR</button>
-    </div>
+        <p>
+            Escribí un usuario de Chess.com y revisá sus partidas,
+            resultados y aperturas.
+        </p>
 
-    <div id="estado"></div>
-    <div id="error"></div>
-  </section>
+        <div class="search">
+            <input
+                id="usuario"
+                type="text"
+                placeholder="Usuario de Chess.com..."
+                autocomplete="off"
+            >
 
-  <section id="resultado" hidden>
-    <div class="player-card">
-      <h2 id="nombreJugador">Jugador</h2>
-      <p id="perfilJugador"></p>
-      <p id="ratingJugador"></p>
-    </div>
+            <button id="botonAnalizar" onclick="analizar()">
+                ANALIZAR
+            </button>
+        </div>
 
-    <div class="stats">
-      <div class="stat">
-        <span>Partidas</span>
-        <strong id="total">0</strong>
-      </div>
-      <div class="stat win">
-        <span>Victorias</span>
-        <strong id="victorias">0</strong>
-      </div>
-      <div class="stat draw">
-        <span>Tablas</span>
-        <strong id="tablas">0</strong>
-      </div>
-      <div class="stat loss">
-        <span>Derrotas</span>
-        <strong id="derrotas">0</strong>
-      </div>
-      <div class="stat">
-        <span>Score</span>
-        <strong id="porcentaje">0%</strong>
-      </div>
-    </div>
+        <p class="platform-note">
+            Datos públicos de Chess.com. La API puede tener una demora de actualización.
+            Chess Scout no está afiliado a Chess.com.
+        </p>
 
-    <section class="panel">
-      <h2>📌 Sobre los datos</h2>
-      <p id="calidadDatos"></p>
+        <div id="loading" class="loading">
+            <div id="loadingTitulo">⏳ Cargando partidas...</div>
+            <div id="loadingTexto">Esto puede tomar unos segundos.</div>
+            <div class="loading-bar">
+                <div id="loadingProgreso"></div>
+            </div>
+        </div>
+
+        <div id="error"></div>
     </section>
 
-    <section class="panel">
-      <h2>📊 Aperturas</h2>
-      <p>Abrí una apertura para consultar sus variantes y partidas.</p>
-      <div id="aperturas"></div>
-    </section>
+    <section id="resultado" class="resultado">
+        <div class="player-card">
+            <div id="nombreJugador" class="player-name">Jugador</div>
+            <div id="datosJugador" class="player-data"></div>
+            <div id="ratingJugador" class="player-data"></div>
+        </div>
 
-    <section class="panel">
-      <h2>♟ Historial de partidas</h2>
-      <div id="historial"></div>
+        <div class="stats">
+            <div class="stat">
+                <span>Partidas</span>
+                <strong id="total">0</strong>
+            </div>
+
+            <div class="stat win">
+                <span>Victorias</span>
+                <strong id="victorias">0</strong>
+            </div>
+
+            <div class="stat draw">
+                <span>Tablas</span>
+                <strong id="tablas">0</strong>
+            </div>
+
+            <div class="stat loss">
+                <span>Derrotas</span>
+                <strong id="derrotas">0</strong>
+            </div>
+
+            <div class="stat">
+                <span>Score</span>
+                <strong id="porcentaje">0%</strong>
+            </div>
+        </div>
+
+        <section class="panel">
+            <h2>📌 Sobre los datos</h2>
+            <div id="calidadDatos" class="info"></div>
+        </section>
+
+        <section class="panel">
+            <h2>📊 Aperturas</h2>
+            <p class="info">
+                Abrí una apertura para ver sus variantes y partidas.
+            </p>
+            <div id="aperturas"></div>
+        </section>
     </section>
-  </section>
 </main>
 
-<script>
-const MAX_PARTIDAS = 500;
-
-const $ = id => document.getElementById(id);
-
-$("botonAnalizar").addEventListener("click", analizar);
-
-$("usuario").addEventListener("keydown", e => {
-  if (e.key === "Enter") analizar();
-});
-
-function mostrarEstado(mensaje) {
-  $("estado").textContent = mensaje;
-}
-
-function escapar(texto) {
-  return String(texto ?? "").replace(/[&<>"']/g, c => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  })[c]);
-}
-
-async function consultar(url) {
-  const respuesta = await fetch(url);
-
-  if (respuesta.status === 404) {
-    throw new Error("No se encontró el usuario o el recurso solicitado.");
-  }
-
-  if (respuesta.status === 429) {
-    throw new Error("Chess.com limitó temporalmente las consultas. Intentá más tarde.");
-  }
-
-  if (!respuesta.ok) {
-    throw new Error("Chess.com devolvió un error: " + respuesta.status);
-  }
-
-  return respuesta.json();
-}
-
-async function analizar() {
-  const usuario = $("usuario").value.trim();
-
-  $("error").textContent = "";
-  $("resultado").hidden = true;
-
-  if (!usuario) {
-    $("error").textContent = "Escribí un usuario de Chess.com.";
-    return;
-  }
-
-  const boton = $("botonAnalizar");
-  boton.disabled = true;
-  boton.textContent = "ANALIZANDO...";
-
-  try {
-    mostrarEstado("Buscando jugador...");
-
-    const base = "https://api.chess.com/pub/player/" +
-      encodeURIComponent(usuario);
-
-    const perfil = await consultar(base);
-    const stats = await consultar(base + "/stats");
-
-    mostrarEstado("Buscando partidas...");
-
-    const archivos = await consultar(base + "/games/archives");
-    const meses = (archivos.archives || []).slice().reverse();
-
-    if (!meses.length) {
-      throw new Error("Este usuario no tiene partidas públicas disponibles.");
-    }
-
-    const partidas = [];
-
-    for (const mes of meses) {
-      if (partidas.length >= MAX_PARTIDAS) break;
-
-      mostrarEstado("Descargando partidas... " + partidas.length);
-
-      const datos = await consultar(mes);
-
-      for (const partida of (datos.games || []).slice().reverse()) {
-        if (partida.rules && partida.rules !== "chess") continue;
-        partidas.push(partida);
-        if (partidas.length >= MAX_PARTIDAS) break;
-      }
-    }
-
-    if (!partidas.length) {
-      throw new Error("No encontramos partidas públicas compatibles.");
-    }
-
-    mostrarEstado("Calculando estadísticas...");
-
-    const resultado = calcular(partidas, perfil.username);
-
-    mostrarResultados(perfil, stats, resultado);
-
-    mostrarEstado("Análisis terminado: " + resultado.total + " partidas.");
-
-  } catch (e) {
-    console.error(e);
-    $("error").textContent = e.message ||
-      "No se pudo completar el análisis. Revisá tu conexión.";
-    mostrarEstado("");
-  } finally {
-    boton.disabled = false;
-    boton.textContent = "ANALIZAR";
-  }
-}
-
-function calcular(partidas, usuario) {
-  let victorias = 0;
-  let derrotas = 0;
-  let tablas = 0;
-
-  const aperturas = {};
-  const historial = [];
-
-  const nombre = usuario.toLowerCase();
-
-  for (const partida of partidas) {
-    const blanca = (partida.white?.username || "").toLowerCase();
-    const negra = (partida.black?.username || "").toLowerCase();
-
-    const esBlancas = blanca === nombre;
-    const esNegras = negra === nombre;
-
-    if (!esBlancas && !esNegras) continue;
-
-    const resultado = partida.pgn?.match(/\[Result\s+"([^"]+)"/)?.[1] || "*";
-
-    if (resultado === "1/2-1/2") {
-      tablas++;
-    } else if (
-      (esBlancas && resultado === "1-0") ||
-      (esNegras && resultado === "0-1")
-    ) {
-      victorias++;
-    } else if (
-      (esBlancas && resultado === "0-1") ||
-      (esNegras && resultado === "1-0")
-    ) {
-      derrotas++;
-    } else {
-      continue;
-    }
-
-    const apertura =
-      partida.pgn?.match(/\[Opening\s+"([^"]+)"/)?.[1] ||
-      partida.pgn?.match(/\[ECO\s+"([^"]+)"/)?.[1] ||
-      "Apertura no identificada";
-
-    if (!aperturas[apertura]) aperturas[apertura] = {
-      total: 0,
-      victorias: 0,
-      tablas: 0,
-      derrotas: 0,
-      partidas: []
-    };
-
-    const item = aperturas[apertura];
-    item.total++;
-
-    if (resultado === "1/2-1/2") item.tablas++;
-    else if (
-      (esBlancas && resultado === "1-0") ||
-      (esNegras && resultado === "0-1")
-    ) item.victorias++;
-    else item.derrotas++;
-
-    item.partidas.push(partida);
-
-    historial.push({
-      url: partida.url,
-      rival: esBlancas ? partida.black?.username : partida.white?.username,
-      resultado,
-      fecha: partida.end_time
-        ? new Date(partida.end_time * 1000).toLocaleDateString("es-AR")
-        : "Fecha desconocida",
-      color: esBlancas ? "Blancas" : "Negras"
-    });
-  }
-
-  const total = victorias + tablas + derrotas;
-
-  return {
-    total,
-    victorias,
-    tablas,
-    derrotas,
-    score: total
-      ? ((victorias + tablas / 2) / total * 100).toFixed(1)
-      : "0.0",
-    aperturas,
-    historial
-  };
-}
-
-function mostrarResultados(perfil, stats, datos) {
-  $("resultado").hidden = false;
-
-  $("nombreJugador").textContent = perfil.username +
-    (perfil.title ? " · " + perfil.title : "");
-
-  $("perfilJugador").innerHTML =
-    `<a href="${escapar(perfil.url)}" target="_blank" rel="noopener">Ver perfil en Chess.com</a>`;
-
-  const ratings = [
-    ["Blitz", stats.chess_blitz?.last?.rating],
-    ["Rapid", stats.chess_rapid?.last?.rating],
-    ["Bullet", stats.chess_bullet?.last?.rating],
-    ["Diario", stats.chess_daily?.last?.rating]
-  ].filter(x => x[1] != null);
-
-  $("ratingJugador").textContent = ratings.length
-    ? ratings.map(x => x[0] + ": " + x[1]).join(" · ")
-    : "Rating no disponible";
-
-  $("total").textContent = datos.total;
-  $("victorias").textContent = datos.victorias;
-  $("tablas").textContent = datos.tablas;
-  $("derrotas").textContent = datos.derrotas;
-  $("porcentaje").textContent = datos.score + "%";
-
-  $("calidadDatos").textContent =
-    "Se analizaron " + datos.total +
-    " partidas públicas descargadas de Chess.com. " +
-    "El score se calcula como victorias más la mitad de las tablas.";
-
-  mostrarAperturas(datos.aperturas);
-  mostrarHistorial(datos.historial);
-}
-
-function mostrarAperturas(aperturas) {
-  const contenedor = $("aperturas");
-  contenedor.innerHTML = "";
-
-  const lista = Object.entries(aperturas)
-    .sort((a, b) => b[1].total - a[1].total);
-
-  if (!lista.length) {
-    contenedor.textContent = "No hay aperturas disponibles.";
-    return;
-  }
-
-  for (const [nombre, datos] of lista) {
-    const details = document.createElement("details");
-    const summary = document.createElement("summary");
-
-    summary.textContent =
-      nombre + " · " + datos.total + " partidas";
-
-    details.appendChild(summary);
-
-    const info = document.createElement("p");
-    info.textContent =
-      "Victorias: " + datos.victorias +
-      " · Tablas: " + datos.tablas +
-      " · Derrotas: " + datos.derrotas;
-
-    details.appendChild(info);
-
-    const listaPartidas = document.createElement("div");
-
-    for (const partida of datos.partidas) {
-      const enlace = document.createElement("a");
-      enlace.href = partida.url || "#";
-      enlace.target = "_blank";
-      enlace.rel = "noopener";
-      enlace.textContent = "Ver partida";
-      listaPartidas.appendChild(enlace);
-      listaPartidas.appendChild(document.createTextNode(" "));
-    }
-
-    details.appendChild(listaPartidas);
-    contenedor.appendChild(details);
-  }
-}
-
-function mostrarHistorial(partidas) {
-  const contenedor = $("historial");
-  contenedor.innerHTML = "";
-
-  for (const partida of partidas) {
-    const fila = document.createElement("div");
-    fila.className = "partida";
-
-    const texto = document.createElement("span");
-    texto.textContent =
-      partida.fecha + " · vs " + (partida.rival || "Rival desconocido") +
-      " · " + partida.color + " · " + partida.resultado;
-
-    fila.appendChild(texto);
-
-    if (partida.url) {
-      const enlace = document.createElement("a");
-      enlace.href = partida.url;
-      enlace.target = "_blank";
-      enlace.rel = "noopener";
-      enlace.textContent = "Ver partida";
-      fila.appendChild(enlace);
-    }
-
-    contenedor.appendChild(fila);
-  }
-}
 <script src="script.js"></script>
 
 </body>
