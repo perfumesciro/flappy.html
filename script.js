@@ -32,7 +32,7 @@ async function analizar() {
 
         mostrarCarga("📥 Descargando partidas...", "Buscando el historial público.", 25);
 
-        const partidas = await descargarPartidas(usuario);
+        const partidas = await descargarPartidas(jugador.username);
 
         if (!partidas.length) {
             throw new Error("No encontramos partidas públicas de este jugador.");
@@ -47,7 +47,7 @@ async function analizar() {
         const datos = analizarPartidas(partidas, jugador.username);
 
         if (!datos.total) {
-            throw new Error("No encontramos partidas con resultados válidos para este usuario.");
+            throw new Error("No encontramos partidas válidas para este usuario.");
         }
 
         mostrarCarga("📊 Preparando resultados...", "Organizando aperturas y variantes.", 90);
@@ -58,8 +58,7 @@ async function analizar() {
 
     } catch (e) {
         console.error(e);
-        $("error").textContent =
-            e.message || "No se pudo completar el análisis.";
+        $("error").textContent = e.message || "No se pudo completar el análisis.";
     } finally {
         $("botonAnalizar").disabled = false;
         $("botonAnalizar").textContent = "ANALIZAR";
@@ -190,6 +189,33 @@ function obtenerMovimientos(pgn) {
     return texto.split(/\s+/).filter(Boolean);
 }
 
+/* FECHAS */
+
+function obtenerFecha(juego, pgn) {
+    // Chess.com proporciona end_time como timestamp Unix.
+    if (juego.end_time) {
+        const fecha = new Date(juego.end_time * 1000);
+
+        if (!isNaN(fecha.getTime())) {
+            return fecha.toLocaleDateString("es-AR", {
+                day: "2-digit",
+                month: "2-digit",
+                year: "numeric"
+            });
+        }
+    }
+
+    // Alternativa: fecha original del PGN.
+    const fechaPGN = header(pgn, "Date");
+
+    if (fechaPGN && /^\d{4}\.\d{2}\.\d{2}$/.test(fechaPGN)) {
+        const [anio, mes, dia] = fechaPGN.split(".");
+        return `${dia}/${mes}/${anio}`;
+    }
+
+    return "Fecha no disponible";
+}
+
 /* ANÁLISIS */
 
 function analizarPartidas(partidas, usuario) {
@@ -202,16 +228,23 @@ function analizarPartidas(partidas, usuario) {
     const partidasAnalizadas = [];
 
     for (const juego of partidas) {
-        const pgn = juego.pgn;
+        const pgn = juego.pgn || "";
 
-        const blancas = header(pgn, "White");
-        const negras = header(pgn, "Black");
-        const resultado = header(pgn, "Result");
+        // Nombres y ratings originales de Chess.com.
+        const blancas = juego.white?.username || header(pgn, "White");
+        const negras = juego.black?.username || header(pgn, "Black");
+
+        if (!blancas || !negras) continue;
+
+        const ratingBlancas = juego.white?.rating ?? null;
+        const ratingNegras = juego.black?.rating ?? null;
 
         const esBlancas = blancas.toLowerCase() === usuario.toLowerCase();
         const esNegras = negras.toLowerCase() === usuario.toLowerCase();
 
         if (!esBlancas && !esNegras) continue;
+
+        const resultado = header(pgn, "Result");
 
         let resultadoJugador = "desconocido";
 
@@ -231,7 +264,9 @@ function analizarPartidas(partidas, usuario) {
 
         const apertura =
             header(pgn, "Opening") ||
-            (header(pgn, "ECO") ? "ECO " + header(pgn, "ECO") : "Apertura no identificada");
+            (header(pgn, "ECO")
+                ? "ECO " + header(pgn, "ECO")
+                : "Apertura no identificada");
 
         if (!aperturas[apertura]) {
             aperturas[apertura] = {
@@ -253,19 +288,27 @@ function analizarPartidas(partidas, usuario) {
             resultadoJugador === "derrota" ? "derrotas" : "tablas"
         ]++;
 
-        const fecha = header(pgn, "Date");
-        const site = header(pgn, "Site");
-
         const partida = {
             blancas,
             negras,
+            ratingBlancas,
+            ratingNegras,
+
             rival: esBlancas ? negras : blancas,
-            fecha,
-            site,
+
+            ratingRival: esBlancas ? ratingNegras : ratingBlancas,
+            miRating: esBlancas ? ratingBlancas : ratingNegras,
+
+            color: esBlancas ? "Blancas" : "Negras",
+
+            fecha: obtenerFecha(juego, pgn),
+
+            site: juego.url || header(pgn, "Site"),
+
             resultado,
             resultadoJugador,
             apertura,
-            pgn: pgn
+            pgn
         };
 
         grupo.juegos.push(partida);
@@ -312,9 +355,17 @@ function analizarPartidas(partidas, usuario) {
         victorias,
         derrotas,
         tablas,
-        score: total ? Math.round((victorias + tablas / 2) / total * 100) : 0,
-        aperturas: Object.values(aperturas).sort((a, b) => b.partidas - a.partidas),
-        variantes: variantes.sort((a, b) => b.partidas - a.partidas),
+
+        score: total
+            ? Math.round((victorias + tablas / 2) / total * 100)
+            : 0,
+
+        aperturas: Object.values(aperturas)
+            .sort((a, b) => b.partidas - a.partidas),
+
+        variantes: variantes
+            .sort((a, b) => b.partidas - a.partidas),
+
         partidas: partidasAnalizadas
     };
 }
@@ -423,8 +474,9 @@ function mostrarAperturas(aperturas) {
                 lista.style.display === "none" ? "block" : "none";
 
             boton.textContent =
-                lista.style.display === "none" ?
-                "Mostrar partidas" : "Ocultar partidas";
+                lista.style.display === "none"
+                    ? "Mostrar partidas"
+                    : "Ocultar partidas";
         });
 
         contenido.appendChild(boton);
@@ -476,11 +528,9 @@ function mostrarVariantes(variantes) {
 /* PREPARACIÓN */
 
 function mostrarPreparacion(data) {
-    const blancas = data.partidas.filter(p =>
-        p.blancas.toLowerCase() === data.usuario.toLowerCase()
-    ).length;
-
+    const blancas = data.partidas.filter(p => p.color === "Blancas").length;
     const negras = data.total - blancas;
+
     const principal = data.aperturas[0];
 
     $("preparacion").innerHTML = `
@@ -518,6 +568,8 @@ function mostrarPartidas(partidas) {
     });
 }
 
+/* TARJETA DE PARTIDA */
+
 function crearPartida(p) {
     const elemento = document.createElement("div");
     elemento.className = "game";
@@ -526,15 +578,38 @@ function crearPartida(p) {
         p.resultadoJugador === "victoria" ? "🟢 Victoria" :
         p.resultadoJugador === "derrota" ? "🔴 Derrota" : "🟡 Tablas";
 
+    const eloBlancas = formato(p.ratingBlancas);
+    const eloNegras = formato(p.ratingNegras);
+
     elemento.innerHTML = `
         <strong>${escapar(p.blancas)} vs ${escapar(p.negras)}</strong>
 
         <div class="game-data">
-            ${resultado} · ${escapar(p.fecha || "Fecha desconocida")}
+            ♔ Blancas: ${escapar(p.blancas)} · Elo: ${escapar(eloBlancas)}
         </div>
 
         <div class="game-data">
-            ${escapar(p.apertura || "Apertura no identificada")}
+            ♚ Negras: ${escapar(p.negras)} · Elo: ${escapar(eloNegras)}
+        </div>
+
+        <div class="game-data">
+            Tu color: ${escapar(p.color)}
+        </div>
+
+        <div class="game-data">
+            Rival: ${escapar(p.rival)} · Elo: ${escapar(formato(p.ratingRival))}
+        </div>
+
+        <div class="game-data">
+            ${resultado}
+        </div>
+
+        <div class="game-data">
+            Fecha: ${escapar(p.fecha)}
+        </div>
+
+        <div class="game-data">
+            ${escapar(p.apertura)}
         </div>
     `;
 
@@ -626,9 +701,7 @@ async function abrirPartida(p) {
         crearContenedorVisor();
         renderizarVisor();
 
-        const visor = $("visorPartida");
-
-        visor.scrollIntoView({
+        $("visorPartida").scrollIntoView({
             behavior: "smooth",
             block: "start"
         });
@@ -644,13 +717,11 @@ function crearContenedorVisor() {
 
     if (visor) return visor;
 
-    const contenedor = $("partidas");
-
     visor = document.createElement("div");
     visor.id = "visorPartida";
     visor.className = "chess-viewer";
 
-    contenedor.prepend(visor);
+    $("partidas").prepend(visor);
 
     return visor;
 }
@@ -821,22 +892,13 @@ function instalarEstilosVisor() {
 
 function dibujarTablero(juego, ultimoMovimiento) {
     const tablero = $("chessBoard");
-
     tablero.innerHTML = "";
 
     const piezas = {
-        wk: "♔",
-        wq: "♕",
-        wr: "♖",
-        wb: "♗",
-        wn: "♘",
-        wp: "♙",
-        bk: "♚",
-        bq: "♛",
-        br: "♜",
-        bb: "♝",
-        bn: "♞",
-        bp: "♟"
+        wk: "♔", wq: "♕", wr: "♖",
+        wb: "♗", wn: "♘", wp: "♙",
+        bk: "♚", bq: "♛", br: "♜",
+        bb: "♝", bn: "♞", bp: "♟"
     };
 
     const posicion = juego.board();
@@ -851,9 +913,7 @@ function dibujarTablero(juego, ultimoMovimiento) {
                 "chess-square " +
                 ((fila + columna) % 2 === 0 ? "chess-light" : "chess-dark");
 
-            const letraColumna = "abcdefgh"[columna];
-            const numeroFila = 8 - fila;
-            const nombreCasilla = letraColumna + numeroFila;
+            const nombreCasilla = "abcdefgh"[columna] + (8 - fila);
 
             if (
                 ultimoMovimiento &&
@@ -867,9 +927,9 @@ function dibujarTablero(juego, ultimoMovimiento) {
                 casilla.textContent = piezas[pieza.color + pieza.type];
 
                 casilla.classList.add(
-                    pieza.color === "w" ?
-                    "chess-piece-white" :
-                    "chess-piece-black"
+                    pieza.color === "w"
+                        ? "chess-piece-white"
+                        : "chess-piece-black"
                 );
             }
 
@@ -878,7 +938,7 @@ function dibujarTablero(juego, ultimoMovimiento) {
     }
 }
 
-/* MOSTRAR MOVIMIENTOS */
+/* LISTA DE MOVIMIENTOS */
 
 function dibujarListaMovimientos() {
     const lista = $("chessMoveList");
@@ -903,7 +963,6 @@ function dibujarListaMovimientos() {
         const boton = document.createElement("button");
 
         boton.textContent = movimiento.san;
-        boton.dataset.indice = indice;
 
         boton.addEventListener("click", () => {
             irMovimiento(indice + 1);
@@ -939,14 +998,15 @@ function obtenerPosicion(indice) {
     };
 }
 
-/* ACTUALIZAR VISOR */
+/* MOSTRAR VISOR */
 
 function renderizarVisor() {
     instalarEstilosVisor();
 
     const visor = $("visorPartida");
-
     const p = partidaActual.datos;
+
+    visor.style.display = "block";
 
     visor.innerHTML = `
         <div class="chess-viewer-header">
@@ -1012,7 +1072,7 @@ function irMovimiento(indice) {
     actualizarTablero();
 }
 
-/* ACTUALIZAR TABLERO Y CONTROLES */
+/* ACTUALIZAR TABLERO */
 
 function actualizarTablero() {
     const posicion = obtenerPosicion(indiceMovimiento);
@@ -1064,8 +1124,9 @@ function mostrarPerfil(jugador, data) {
 /* UTILIDADES */
 
 function calcularScore(d) {
-    return d.partidas ?
-        Math.round((d.victorias + d.tablas / 2) / d.partidas * 100) : 0;
+    return d.partidas
+        ? Math.round((d.victorias + d.tablas / 2) / d.partidas * 100)
+        : 0;
 }
 
 function escapar(texto) {
