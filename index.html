@@ -4,118 +4,63 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#f5f1e9">
   <title>Chess Scout | Chess.com</title>
   <link rel="stylesheet" href="style.css">
 </head>
-
 <body>
-  <main class="container">
+  <header>
+    <div class="logo">♞ Chess<span>Scout</span></div>
+    <div class="subtitle">Análisis de jugadores · Chess.com</div>
+  </header>
 
-    <header class="header">
-      <div class="logo">
-        <div class="logo-icon">♞</div>
-        <div>
-          <h1>Chess Scout</h1>
-          <div class="subtitle">Análisis de partidas de Chess.com</div>
-        </div>
-      </div>
-    </header>
-
-    <section class="search-section">
-      <div class="search-heading">
-        <h2>Analizá tu juego</h2>
-        <p>Ingresá tu usuario de Chess.com para analizar tus partidas y aperturas.</p>
-      </div>
-
-      <div class="search-box">
-        <input
-          type="text"
-          id="usuario"
-          placeholder="Usuario de Chess.com..."
-          autocomplete="off"
-          spellcheck="false"
-        >
-        <button id="botonAnalizar" onclick="analizar()">
-          Analizar jugador
-        </button>
-      </div>
-
-      <div class="error" id="error"></div>
-
-      <div class="loading" id="loading" style="display:none;">
-        <h3 id="loadingTitulo">Analizando partidas...</h3>
-        <p id="loadingTexto">Conectando con Chess.com</p>
-        <div class="loading-bar">
-          <div class="loading-progreso" id="loadingProgreso"></div>
-        </div>
+  <main>
+    <section class="hero">
+      <h1>Analizá un jugador</h1>
+      <p>Explorá sus partidas, estadísticas, aperturas y variantes de Chess.com.</p>
+      <div class="search">
+        <input id="usuario" type="text" placeholder="Escribí el usuario de Chess.com" autocomplete="off">
+        <button id="botonAnalizar" onclick="analizar()">ANALIZAR</button>
       </div>
     </section>
 
-    <section id="resultado" style="display:none;">
+    <section id="loading" class="loading">
+      <h3 id="loadingTitulo">Analizando jugador...</h3>
+      <p id="loadingTexto">Conectando con Chess.com</p>
+      <div class="loading-bar"><div id="loadingProgreso"></div></div>
+    </section>
 
+    <p id="error"></p>
+
+    <section id="resultado" class="resultado">
       <div class="player-card">
-        <div class="player-info">
-          <h2 id="nombreJugador">Jugador</h2>
-          <p id="datosJugador"></p>
-        </div>
-        <div class="rating-box">
-          <span>Rating</span>
-          <strong id="ratingJugador">—</strong>
+        <div>
+          <div id="nombreJugador" class="player-name"></div>
+          <div id="datosJugador" class="player-data"></div>
+          <div id="ratingJugador" class="player-data"></div>
         </div>
       </div>
 
-      <section class="stats-grid">
-        <div class="stat-card">
-          <span>Partidas</span>
-          <strong id="total">0</strong>
-        </div>
-
-        <div class="stat-card">
-          <span>Victorias</span>
-          <strong id="victorias">0</strong>
-        </div>
-
-        <div class="stat-card">
-          <span>Tablas</span>
-          <strong id="tablas">0</strong>
-        </div>
-
-        <div class="stat-card">
-          <span>Derrotas</span>
-          <strong id="derrotas">0</strong>
-        </div>
-
-        <div class="stat-card">
-          <span>Porcentaje</span>
-          <strong id="porcentaje">0%</strong>
-        </div>
-      </section>
-
-      <div class="quality-card">
-        <h3>Calidad de los datos</h3>
-        <p id="calidadDatos"></p>
+      <div class="stats">
+        <div class="stat"><span>Partidas</span><strong id="total">0</strong></div>
+        <div class="stat win"><span>Victorias</span><strong id="victorias">0</strong></div>
+        <div class="stat draw"><span>Tablas</span><strong id="tablas">0</strong></div>
+        <div class="stat loss"><span>Derrotas</span><strong id="derrotas">0</strong></div>
+        <div class="stat"><span>Porcentaje de score</span><strong id="porcentaje">0%</strong></div>
       </div>
 
-      <section class="openings-section">
-        <div class="section-heading">
-          <div>
-            <h2>Repertorio de aperturas</h2>
-            <p>Estadísticas y variantes de tus partidas.</p>
-          </div>
-        </div>
+      <div class="panel">
+        <h2>Calidad de los datos</h2>
+        <div id="calidadDatos" class="info"></div>
+      </div>
 
+      <div class="panel">
+        <h2>Aperturas más jugadas</h2>
         <div id="aperturas"></div>
-      </section>
-
+      </div>
     </section>
-
-    <footer class="footer">
-      <p>Chess Scout · Análisis independiente · No afiliado a Chess.com</p>
-    </footer>
-
   </main>
 
+  <footer>Chess Scout · Datos públicos de Chess.com</footer>
   <script src="script.js"></script>
 </body>
 </html>
